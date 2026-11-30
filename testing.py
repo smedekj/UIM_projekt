@@ -8,11 +8,10 @@ Spuštění:
 """
 import sys
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
-
 from utils import matice_zamen, mcc
+import joblib
 
 # Adresář odevzdaného řešení; cesty skládejte relativně k němu.
 SLOZKA = Path(__file__).resolve().parent
@@ -23,7 +22,15 @@ DATA_PATH = SLOZKA / "data" / "train.csv"
 
 def nacti_model():
     """Načte uložený natrénovaný model (a naučené předzpracování) ze složky models/."""
-    raise NotImplementedError("Doplňte načtení modelu.")
+
+    cesta_modelu = SLOZKA / "models" / "model.joblib"
+
+    if not cesta_modelu.exists():
+        raise FileNotFoundError(f"Model nebyl nalezen: {cesta_modelu}. Nejdříve spusťte train.py.")
+
+    model = joblib.load(cesta_modelu)
+
+    return model
 
 
 def predzpracuj(x: pd.DataFrame):
@@ -31,12 +38,17 @@ def predzpracuj(x: pd.DataFrame):
 
     Používá jen parametry naučené na trénovacích datech; počet a pořadí řádků se nemění.
     """
-    raise NotImplementedError("Doplňte předzpracování.")
+
+    x = x.copy()
+    x = x.apply(pd.to_numeric, errors="coerce")
+    return x
 
 
 def predikuj(model, x) -> np.ndarray:
     """Vrátí predikce 0/1 pro každý řádek x."""
-    raise NotImplementedError("Doplňte predikci.")
+
+    predikce = model.predict(x)
+    return np.asarray(predikce, dtype=int)
 
 
 def main() -> None:
